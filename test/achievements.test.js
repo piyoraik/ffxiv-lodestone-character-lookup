@@ -4,6 +4,7 @@ const axios = require("axios");
 
 const {
   buildLodestoneSearchUrl,
+  fetchTopCharacterResult,
   fetchAchievementDetailsByCategory,
   getAchievementCategoryDefinitions,
   getAchievementDefinitions,
@@ -69,7 +70,11 @@ test("includes 2026 high-end achievements", () => {
   assert.ok(raidNames.has("暗闇の雲を晴らしし者"));
   assert.ok(fieldOpsNames.has("魔の塔を制覇せし者：ランク1"));
   assert.ok(fieldOpsNames.has("魔の塔を完全制覇せし者：ランク1"));
+  assert.ok(fieldOpsNames.has("グンヒルドの剣"));
+  assert.ok(fieldOpsNames.has("サポートジョブキング"));
   assert.ok(dungeonNames.has("異聞商客物語を制覇せし者"));
+  assert.ok(battleNames.has("次元の狭間を極めし青魔道士"));
+  assert.ok(battleNames.has("希望の園を極めし青魔道士"));
   assert.ok(battleNames.has("闘獣練マスター"));
   assert.ok(battleNames.has("闘獣練グランドマスター"));
 });
@@ -112,6 +117,46 @@ test("fetchAchievementDetailsByCategory respects includeRequirements option", as
     assert.equal(withReq.status, "ok");
     assert.equal(requestedUrls.length, 2);
     assert.equal(withReq.achievements.raids[0].requirement, "道化師の奏でる楽章に終止線を打つ");
+  } finally {
+    target.get = originalGet;
+  }
+});
+
+test("fetchTopCharacterResult finds exact name/world match beyond first search hit", async () => {
+  const target = axios.default ?? axios;
+  const originalGet = target.get;
+
+  target.get = async () => ({
+    data: `
+      <div class="entry">
+        <a class="entry__link" href="/lodestone/character/11111/">
+          <p class="entry__name">Tanassy Yamada</p>
+          <p class="entry__world">Pandaemonium [Mana]</p>
+        </a>
+      </div>
+      <div class="entry">
+        <a class="entry__link" href="/lodestone/character/22222/">
+          <p class="entry__name">As Nassy</p>
+          <p class="entry__world">Pandaemonium [Mana]</p>
+        </a>
+      </div>
+    `
+  });
+
+  try {
+    const exact = await fetchTopCharacterResult(
+      "https://jp.finalfantasyxiv.com/lodestone/character/?q=As+Nassy&worldname=Pandaemonium",
+      { name: "As Nassy", world: "Pandaemonium" }
+    );
+    assert.equal(exact.status, "ok");
+    assert.equal(exact.characterUrl, "https://jp.finalfantasyxiv.com/lodestone/character/22222/");
+
+    const missing = await fetchTopCharacterResult(
+      "https://jp.finalfantasyxiv.com/lodestone/character/?q=No+Such&worldname=Pandaemonium",
+      { name: "No Such", world: "Pandaemonium" }
+    );
+    assert.equal(missing.status, "private");
+    assert.equal(missing.reason, "not_found");
   } finally {
     target.get = originalGet;
   }

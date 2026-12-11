@@ -80,7 +80,7 @@ console.log(categories.length, allAchievements.length, raidsDefinitions.length, 
 | 関数 | 返り値 | 用途 |
 |---|---|---|
 | `buildLodestoneSearchUrl(info)` | `string` | キャラクター検索URLを生成 |
-| `fetchTopCharacterResult(searchUrl)` | `Promise<{ status, characterUrl?, reason? }>` | 検索結果の状態を取得（非公開は `private`） |
+| `fetchTopCharacterResult(searchUrl, expected?)` | `Promise<{ status, characterUrl?, reason? }>` | 検索結果からキャラURLを取得（`expected: { name, world }` 指定時は一覧から完全一致を探索） |
 | `fetchAchievementDetailsByCategory(characterUrl, category, options?)` | `Promise<{ status, lodestone, achievements, reason? }>` | カテゴリ指定で達成状況/達成要件を取得（`options.includeRequirements: false` で詳細ページ取得を省略） |
 | `fetchAllAchievementDetails(characterUrl, options?)` | `Promise<{ status, lodestone, achievements, reason? }>` | 全カテゴリの達成状況/達成要件を取得（`options.includeRequirements: false` で詳細ページ取得を省略） |
 | `getAchievementDefinitions(category)` | `AchievementDefinition[]` | カテゴリ指定で定義を取得 |
