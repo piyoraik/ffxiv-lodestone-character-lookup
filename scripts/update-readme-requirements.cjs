@@ -74,8 +74,12 @@ function renderTable(entries) {
 }
 
 function replaceSection(contents, label, tableText) {
-  const heading = `### ${label}`;
-  const start = contents.indexOf(heading);
+  let heading = `## ${label}`;
+  let start = contents.indexOf(heading);
+  if (start === -1) {
+    heading = `### ${label}`;
+    start = contents.indexOf(heading);
+  }
   if (start === -1) return contents;
   const afterHeading = contents.indexOf("\n", start) + 1;
   const rest = contents.slice(afterHeading);

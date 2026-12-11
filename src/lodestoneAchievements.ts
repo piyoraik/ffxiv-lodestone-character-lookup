@@ -1,15 +1,17 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import raidsDefinition from "./data/achievements/raids.json";
+import fieldOpsDefinition from "./data/achievements/field_ops.json";
+import dungeonsDefinition from "./data/achievements/dungeons.json";
+import battleGeneralDefinition from "./data/achievements/battle_general.json";
 
 const LODESTONE_BASE_URL = "https://jp.finalfantasyxiv.com";
-const DEFINITIONS_DIR = resolve(__dirname, "data", "achievements");
 
 /**
  * アチーブメントの正式名定義（SSOT）。
  *
- * 定義は `data/achievements/*.json` を同梱して読み取ります。
+ * 定義は `data/achievements/*.json` を静的 import で読み込み、
+ * esbuild 等の単一ファイルバンドル環境でもそのまま動作します。
  */
 export type AchievementDefinition = {
   name: string;
@@ -22,16 +24,20 @@ export type AchievementCategoryDefinition = {
   achievements: AchievementDefinition[];
 };
 
+const STATIC_CATEGORY_DEFINITIONS: AchievementCategoryDefinition[] = [
+  raidsDefinition,
+  fieldOpsDefinition,
+  dungeonsDefinition,
+  battleGeneralDefinition
+];
+
 let cachedCategoryDefinitions: Map<string, AchievementCategoryDefinition> | undefined;
 const cachedNameSets = new Map<string, Set<string>>();
 
 function loadCategoryDefinitions(): Map<string, AchievementCategoryDefinition> {
   if (cachedCategoryDefinitions) return cachedCategoryDefinitions;
-  const files = readdirSync(DEFINITIONS_DIR).filter((file) => file.endsWith(".json"));
   const map = new Map<string, AchievementCategoryDefinition>();
-  for (const file of files) {
-    const rawText = readFileSync(resolve(DEFINITIONS_DIR, file), "utf8");
-    const raw = JSON.parse(rawText) as AchievementCategoryDefinition;
+  for (const raw of STATIC_CATEGORY_DEFINITIONS) {
     if (!raw.category || !Array.isArray(raw.achievements)) continue;
     map.set(raw.category, raw);
   }
@@ -136,6 +142,14 @@ export type AllAchievementDetailResult = {
   reason?: HighEndAchievementStatusReason;
   lodestone: string;
   achievements: Record<string, AchievementEntry[]>;
+};
+
+export type FetchAchievementDetailsOptions = {
+  /**
+   * 各アチーブメント詳細ページから達成要件（`requirement`）も取得するかどうか（デフォルト: `true`）。
+   * Lambda 等の低レイテンシ用途やリクエスト数を抑えたい場合は `false` を指定してください。
+   */
+  includeRequirements?: boolean;
 };
 
 /**
@@ -256,8 +270,10 @@ async function fetchAchievementRequirement(detailUrl: string): Promise<string | 
  */
 export async function fetchAchievementDetailsByCategory(
   characterUrl: string,
-  category: string
+  category: string,
+  options?: FetchAchievementDetailsOptions
 ): Promise<HighEndAchievementDetailResult> {
+  const includeRequirements = options?.includeRequirements ?? true;
   const categoryId = getAchievementCategoryId(category);
   if (!categoryId) {
     return {
@@ -280,7 +296,7 @@ export async function fetchAchievementDetailsByCategory(
   try {
     const html = await fetchAchievementCategoryHtml(achievementUrl);
     const parsed = parseAchievementDetailsFromHtml(html, characterUrl, category);
-    if (parsed.status !== "ok") return parsed;
+    if (parsed.status !== "ok" || !includeRequirements) return parsed;
 
     const detailLinks = extractAchievementDetailLinks(html);
     const entries = parsed.achievements[category] ?? [];
@@ -329,7 +345,8 @@ export async function fetchAchievementDetailsByCategory(
  * 全カテゴリのアチーブを取得して返します。
  */
 export async function fetchAllAchievementDetails(
-  characterUrl: string
+  characterUrl: string,
+  options?: FetchAchievementDetailsOptions
 ): Promise<AllAchievementDetailResult> {
   const categories = getAchievementCategoryDefinitions().map((c) => c.category);
   const result: AllAchievementDetailResult = {
@@ -339,7 +356,7 @@ export async function fetchAllAchievementDetails(
   };
 
   for (const category of categories) {
-    const data = await fetchAchievementDetailsByCategory(characterUrl, category);
+    const data = await fetchAchievementDetailsByCategory(characterUrl, category, options);
     result.achievements[category] = data.achievements[category] ?? [];
     if (data.status !== "ok" && result.status === "ok") {
       result.status = data.status;

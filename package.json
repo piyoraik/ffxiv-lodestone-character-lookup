@@ -1,6 +1,6 @@
 {
   "name": "@piyoraik/ffxiv-lodestone-character-lookup",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "FFXIV Lodestone character lookup (search → character URL) and high-end achievement checks",
   "license": "MIT",
   "author": "",
@@ -15,7 +15,8 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js"
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "files": [
