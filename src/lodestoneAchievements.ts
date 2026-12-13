@@ -376,7 +376,7 @@ async function fetchAchievementCategoryHtml(url: string): Promise<string> {
     headers: {
       Accept: "text/html,application/xhtml+xml",
       "Accept-Language": "ja,en;q=0.8",
-      "User-Agent": "ffxiv-lodestone-character-lookup/0.1 (+https://jp.finalfantasyxiv.com)"
+      "User-Agent": "ffxiv-lodestone-character-lookup (+https://github.com/piyoraik/ffxiv-lodestone-character-lookup)"
     },
     timeout: 30_000
   });
