@@ -3,12 +3,22 @@
   "version": "1.1.1",
   "description": "FFXIV Lodestone character lookup (search → character URL) and high-end achievement checks",
   "license": "MIT",
-  "author": "",
+  "author": "piyoraik",
   "homepage": "https://github.com/piyoraik/ffxiv-lodestone-character-lookup",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/piyoraik/ffxiv-lodestone-character-lookup.git"
   },
+  "bugs": {
+    "url": "https://github.com/piyoraik/ffxiv-lodestone-character-lookup/issues"
+  },
+  "keywords": [
+    "ffxiv",
+    "final-fantasy-xiv",
+    "lodestone",
+    "character",
+    "achievements"
+  ],
   "type": "commonjs",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -21,7 +31,8 @@
   },
   "files": [
     "dist/**",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22"
@@ -29,8 +40,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-data.cjs",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "prepublishOnly": "npm run build",
-    "test": "npm run build && node --test test/achievements.test.js && node test/integration-runner.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/achievements.test.js",
+    "test:integration": "npm run build && node test/integration-runner.js",
+    "prepack": "npm run clean && npm run build",
     "update-readme-requirements": "node scripts/update-readme-requirements.cjs"
   },
   "dependencies": {
@@ -40,5 +53,10 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
