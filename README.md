@@ -14,7 +14,9 @@ FFXIV の Lodestone を使って、以下を行うための共通ライブラリ
 ## インストール
 
 ```sh
-yarn add @piyoraik/ffxiv-lodestone-character-lookup
+npm install @piyoraik/ffxiv-lodestone-character-lookup
+# or: pnpm add @piyoraik/ffxiv-lodestone-character-lookup
+# or: yarn add @piyoraik/ffxiv-lodestone-character-lookup
 ```
 
 ## 使い方
@@ -99,10 +101,39 @@ console.log(categories.length, allAchievements.length, raidsDefinitions.length, 
 
 ## 対応アチーブメント
 
-対応アチーブメントと達成要件の一覧は `docs/achievements.md` を参照してください。
+対応アチーブメントと達成要件の一覧は [docs/achievements.md](https://github.com/piyoraik/ffxiv-lodestone-character-lookup/blob/main/docs/achievements.md) を参照してください。
 
 ## 注意
 
 - Lodestone検索は「先頭ヒット」を採用します（同名が複数いる場合、意図と違うキャラに当たる可能性があります）
 - HTML構造（class名など）が変わるとパースが壊れます（その場合はバージョン更新で追随します）
 - アチーブメントの達成要件は Lodestone から引用しています
+
+## 開発
+
+```sh
+npm ci
+npm run typecheck
+npm test              # ユニットテストのみ（ネットワーク不要）
+npm run test:integration  # 実Lodestoneへ接続する対話式チェック
+npm pack --dry-run    # publishされるファイル一覧の確認
+```
+
+## リリース
+
+1. `package.json` の `version` を上げ、`CHANGELOG.md` を更新して `main` にマージする
+2. `vX.Y.Z` 形式のタグを push する（タグと `version` が一致しないと workflow が失敗します）
+3. GitHub Actions が npm Trusted Publishing（OIDC）で staged publish する
+4. メンテナが npmjs.com で内容を確認し、2FAで承認すると公開される
+
+長期有効な npm トークンは使っていません。
+
+## ライセンス
+
+MIT（[LICENSE](https://github.com/piyoraik/ffxiv-lodestone-character-lookup/blob/main/LICENSE)）
+
+## 免責
+
+本ライブラリは非公式のもので、株式会社スクウェア・エニックスとは関係ありません。
+FINAL FANTASY XIV および Lodestone に関する権利・商標は株式会社スクウェア・エニックスに帰属します。
+Lodestone へのアクセスは節度を持って行い、過剰なリクエストを避けてください。
